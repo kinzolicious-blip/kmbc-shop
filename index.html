@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kings Megabyte Communications</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#fff;color:#111}
+header{background:#000;color:#fff;text-align:center;padding:16px}
+header img{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:50%}
+h1{color:#FFD400;margin:8px 0 2px;font-size:22px}
+.tag{color:#fff;font-style:italic}
+.hero{background:#E30613;color:#fff;text-align:center;padding:14px;font-weight:bold}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px}
+nav button{border:2px solid #E30613;background:#fff;color:#E30613;padding:8px 14px;border-radius:20px;font-weight:bold;white-space:nowrap}
+nav button.active{background:#E30613;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.card{border:1px solid #ddd;border-radius:14px;padding:14px;text-align:center}
+.icon{font-size:42px}.price{color:#E30613;font-weight:bold;font-size:18px}
+.add{background:#FFD400;border:0;padding:10px 14px;border-radius:10px;font-weight:bold;width:100%}
+#cartBox{position:sticky;bottom:0;background:#000;color:#fff;padding:14px}
+#order{background:#25D366;color:#fff;border:0;width:100%;padding:14px;border-radius:12px;font-size:17px;font-weight:bold}
+footer{text-align:center;padding:18px;background:#FFD400;font-weight:bold}
+</style></head><body>
+<header><img src="logo.png" alt="KMBC Logo">
+<h1>KINGS MEGABYTE COMMUNICATIONS</h1><div class="tag">...you need to know!</div></header>
+<div class="hero">POS • Laptops • Phones • Power Banks • Accessories</div>
+<nav id="nav"></nav><main class="grid" id="grid"></main>
+<div id="cartBox"><div id="cartText">Cart is empty</div><br>
+<button id="order" onclick="order()">Order on WhatsApp</button></div>
+<footer>Agwa Phase 2, Opposite Orphanage Main Gate,<br>Chikun LGA, Kaduna State<br>Call: 08033550065</footer>
+<script>
+const products=[
+["POS & Cards","💳","Moniepoint POS Terminal",25000],["POS & Cards","💳","OPay POS Terminal",35000],
+["POS & Cards","💳","PalmPay POS Terminal",45000],["POS & Cards","🏦","Moniepoint Verve Card",1000],
+["POS & Cards","🏦","OPay Verve Card",1000],["POS & Cards","🏦","PalmPay Verve Card",1000],
+["POS & Cards","📶","Vitel SIM",1000],
+["Laptops","💻","Mini Laptop (from)",55000],["Laptops","💻","Standard Laptop (from)",150000],
+["Phones","📱","Infinix Phone (from)",120000],["Phones","📱","Tecno Phone (from)",120000],
+["Phones","📱","Redmi Phone (from)",120000],["Phones","📱","Itel Phone (from)",120000],
+["Power Banks","🔋","Power Bank 20,000mAh",18000],["Power Banks","🔋","Power Bank 30,000mAh",28000],
+["Power Banks","🔋","Power Bank 50,000mAh",44000],
+["Accessories","🔌","Fast Charger",8000],["Accessories","🔌","Type-C Cable",3000],
+["Accessories","🎧","Wired Earpiece",5500],["Accessories","🎧","Wireless Earbuds",15400],
+["Accessories","📱","Phone Case",3500],["Accessories","⌚","Smart Watch",19000]];
+let cart={},cat="All";
+const cats=["All",...new Set(products.map(p=>p[0]))];
+function money(n){return "₦"+n.toLocaleString()}
+function render(){
+ nav.innerHTML=cats.map(c=>`<button class="${c==cat?'active':''}" onclick="cat='${c}';render()">${c}</button>`).join("");
+ grid.innerHTML=products.filter(p=>cat=="All"||p[0]==cat).map(p=>`
+ <div class="card"><div class="icon">${p[1]}</div><h3>${p[2]}</h3>
+ <p class="price">${money(p[3])}</p>
+ <button class="add" onclick="add('${p[2]}',${p[3]})">Add to Cart</button></div>`).join("");
+ let items=Object.entries(cart),total=items.reduce((s,[,v])=>s+v.qty*v.price,0);
+ cartText.innerHTML=items.length?items.map(([n,v])=>`${n} x${v.qty} = ${money(v.qty*v.price)}`).join("<br>")+`<br><b>Total: ${money(total)}</b>`:"Cart is empty";
+}
+function add(name,price){cart[name]=cart[name]||{qty:0,price};cart[name].qty++;render()}
+function order(){
+ let items=Object.entries(cart);if(!items.length)return alert("Add an item first");
+ let total=items.reduce((s,[,v])=>s+v.qty*v.price,0);
+ let msg="Hello Kings Megabyte Communications, I want to order:\n"+
+ items.map(([n,v])=>`- ${n} x${v.qty} = ${money(v.qty*v.price)}`).join("\n")+
+ `\nTotal: ${money(total)}\nName:\nDelivery/Pickup:`;
+ location.href="https://wa.me/2348033550065?text="+encodeURIComponent(msg);
+}
+render();
+</script></body></html>
